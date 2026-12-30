@@ -1,0 +1,452 @@
+/* Dark, minimal, fast. No frameworks. */
+/* Libre Franklin (SIL Open Font License), self-hosted variable font, weights 300-600 */
+@font-face {
+  font-family: "Libre Franklin"; font-style: normal; font-weight: 300 600; font-display: swap;
+  src: url("fonts/libre-franklin-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Libre Franklin"; font-style: normal; font-weight: 300 600; font-display: swap;
+  src: url("fonts/libre-franklin-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0f1114;
+  --bg-2: #171a1f;
+  --panel: rgba(23, 26, 31, 0.92);
+  --text: #e8e6e1;
+  --muted: #9a9890;
+  --line: rgba(232, 230, 225, 0.35);
+  --accent: #c9b78f;
+  --font: "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+/* Dark scrollbars and a soft gold text selection */
+html { -webkit-text-size-adjust: 100%; scrollbar-color: #3a3d43 transparent; }
+::selection { background: rgba(201,183,143,.35); color: var(--text); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font: 300 1rem/1.7 var(--font);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+}
+
+/* Background: photo of K. marxianus colonies, darkened so text stays readable (34 KB) */
+.bg {
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    linear-gradient(rgba(15,17,20,.86), rgba(15,17,20,.93)),
+    url("img/bg-kmarxianus.webp") center / cover no-repeat,
+    var(--bg);
+}
+
+/* Gel photo fades in behind open panels and back out on close. The image
+   (7 KB) stays set at all times so it can fade both ways; it is darkened
+   more than the petri dish. */
+.bg-gel {
+  opacity: 0;
+  background:
+    linear-gradient(rgba(15,17,20,.52), rgba(15,17,20,.68)),
+    url("img/bg-gel.webp") center / cover no-repeat,
+    var(--bg);
+  transition: opacity 1.2s ease;
+  will-change: opacity;
+}
+body.is-open .bg-gel { opacity: 1; }
+
+a { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--line); }
+a:hover, a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- Landing ---------- */
+.intro {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  transition: opacity .3s ease, transform .3s ease;
+}
+body.is-open .intro { opacity: 0; transform: scale(.96); pointer-events: none; position: absolute; visibility: hidden; }
+
+.mark {
+  width: 8rem; height: 8rem;
+  border: 1px solid var(--text); border-radius: 50%;
+  padding: 4px; background-clip: content-box;
+  display: block; object-fit: cover;
+}
+/* Headshot doubles as the Gallery link */
+.mark-link { display: block; border: 0; border-radius: 50%; }
+.mark-link .mark { transition: border-color .2s, transform .2s; }
+.mark-link:focus-visible .mark { border-color: var(--accent); transform: scale(1.04); }
+@media (hover: hover) { .mark-link:hover .mark { border-color: var(--accent); transform: scale(1.04); } }
+
+/* Framed name block. The two rules are background lines and the vertical
+   lines are pseudo-elements, so the intro can draw them (see below). */
+.intro-text {
+  --stem: 3.5rem;
+  position: relative;
+  margin-top: 3.5rem;
+  max-width: 44rem; width: 100%;
+  background:
+    linear-gradient(var(--text), var(--text)) center top / 100% 1px no-repeat,
+    linear-gradient(var(--text), var(--text)) center bottom / 100% 1px no-repeat;
+}
+.intro-text::before, .intro-text::after {
+  content: ""; position: absolute; left: 50%; width: 1px; height: var(--stem); background: var(--text);
+}
+.intro-text::before { top: calc(-1 * var(--stem)); }
+.intro-text::after { bottom: calc(-1 * var(--stem)); }
+/* The name block carries the padding, so its reveal edge rides exactly on the parting rules */
+.intro-name { padding: 2.5rem 1rem; }
+
+h1 {
+  margin: 0;
+  font-weight: 600; text-transform: uppercase;
+  letter-spacing: .5em; padding-left: .5em;
+  font-size: clamp(1.5rem, 4.5vw, 2.4rem); line-height: 1.3;
+}
+.intro-text p {
+  margin: .9rem 0 0;
+  text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; color: var(--muted);
+}
+h1, .intro-text p { text-wrap: balance; }
+
+nav ul {
+  list-style: none; margin: 3.5rem 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  border: 1px solid var(--text); border-radius: 4px;
+}
+nav li + li { border-left: 1px solid var(--text); }
+nav a {
+  display: block; border: 0;
+  padding: .9rem 1.25rem;
+  text-transform: uppercase; letter-spacing: .2em; font-size: .72rem; font-weight: 400;
+}
+nav a:hover, nav a:focus-visible { background: rgba(232,230,225,.06); }
+
+@media (max-width: 720px) {
+  nav ul { flex-direction: column; width: 100%; max-width: 18rem; }
+  nav li + li { border-left: 0; border-top: 1px solid var(--text); }
+}
+/* Above phone width: equal menu boxes, exactly as wide as the framed name
+   block, so the vertical line lands on the centre of the middle box and the
+   menu's ends line up with the horizontal rules */
+@media (min-width: 721px) {
+  nav { width: 100%; max-width: 44rem; }
+  nav ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
+  nav a { text-align: center; white-space: nowrap; padding: .9rem .5rem; }
+}
+
+/* Contact icons in the footer */
+.foot { margin-top: 2.5rem; }
+body.is-open .foot { opacity: .7; }
+.contact {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem;
+}
+.contact a {
+  display: grid; place-items: center;
+  width: 3.4rem; height: 3.4rem; border: 1px solid transparent; border-radius: 50%;
+  color: var(--muted); transition: color .2s, border-color .2s;
+}
+.contact a:hover, .contact a:focus-visible { color: var(--accent); border-color: var(--line); }
+.contact svg { width: 1.7rem; height: 1.7rem; fill: currentColor; }
+.contact svg.line { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; width: 1.85rem; height: 1.85rem; }
+/* iNaturalist bird: a small PNG used as a mask so it takes the icon colour */
+.contact .icon-mask {
+  --inat: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAAE2UlEQVR42u2ZO47kNhCGPy5XYGAGCzhV7gMYxgIGBjDTiX0PJ/Yp5EP4AI4nczSJDMPxBgNnkymxgXXglUg5YJFNdbde04IfwErY7cdI4s+qv6r+qob/3aH+CxDUv7e0oQZAHwVC71r+Ez7lRz7jHX9QodEoXv2TFrAoWkY6GmrAYo+zxTYA0DAQBESEcBix1CrXDRrHgKdnZKTFYagu7t65q3ia/E+hZ7hhsFhaRjyBYWKH6ha/JjoqbN7RtaMSJ4wMjPn/BovGvNT0DXc8Ag88Ac+T+AiMZxao+JOv+Ck7aSSg+ZmveUadXb3xaBjl7OloaXDUmVoGg0ZTYdFoLBWGVhwwZju01CCBufOo6eiFVCcoCYgBtPjYyCdwjPjJ9RGCeVlMOEYGPIHAQF88OgKpUQLCSLxYOsIVCC8CkGjliwcGfAEkwUgpWGfQ4xmEBjCofSVLYTITpo8cCQz5u44Gl3lhaGXREnQnblD7gjIGn6M7e+QljJ4WJ3FfX1wfyagll+w4KiFZLSnGXwExEmQxT4tDw5XrB0YcGruryKGwEmY2uyLMgEgJKBWjqes8gTbTtay5p3BO79LrhI4GcLRX+XAOoqMROnYTCCMOzgDEFG/yckoAnJWy+IXC0tAv2OEELzKidMUgNtBnNNciZpycNRY15UqFETZYVLbD/FkWoxRFXqjqsnCLRq5wNLSS8nrJuW2Oq8JMyTwIiLBghbIYnVwx5HygUVj04maaKRWtIG0FX8u4CCDZIVaCUyC3VGjJBtGdgR5fPNEz0AuLCgB61fBzduhwmcAxIUVSpyhJedJmvvSXZNUYIVSPxzPMZIQlCOl+h8rKIRSJ2uYMGj/py6ZjPiMunRHqCUK0Rz+JpNIFHfV5tkysTY8YVrx/CcETaOR+h6U7K9rnZeti9xVKJFotXOh3gYgR44oKO1y4apB86aSqXun6Unps6HaDCAR6HBUOP2PD5AC9VqI1dQYxbHZIkAzZzQZwqpnVeoGKfEggtlth+e9T4bJoAyvFIqanbkdkLNmr5AkstpY974GaNwD8wO+wUXjPa+MRxcAT0G9TSS3t7pyw5qBONDYArxdADNzzVt77gxrxgOY3egx/bRer/c6UtIWC1bYWRmcIR7rAbe+holo8DkJKQjvmTAZdVLBbzyjYdo25lGSERtq32wD47IAdQ6w4rtBZWvgblg901Hu7Ji1tuRKlEOVVzyBnL5+2yZbmQrJvnB4ZKqkM7Y37N1MHqJ0zRY/lC+6BO/n2UV6/Xbnbo/me7zB8eNkk5dRFknWDLsYcfpV+LbXMoG6arJZ9nckztmZGfp3Ee8h99YETc1UkbL+QsFMCPnimqmV5R7+6fCuDiwPn5rHVTsG5tnwtA4CDdm6luda5M15uWWq4jXqXsVCJ8buFSULcfWxBDvZ+Lcq/Xx1ktNTrCnibx9N0LM4C68lEYL5xr6WiHvBTjcmzHytS3c8q/1CMcNRRnI86/lQNhoVJWpoYHBB4KvO+lu7gmu4PRTM/0OKo8sTlxmPaokVmpwKcXk88iNNUJaJzo+pbCzkDvOEb4I7PZ2T8wK888sATz1QEqX6H/A5aYeilgBq+BO4vrnkAfuE9oHnNh9wDHQIg/QqiV/cUf2Fhb61XO699VfQ45fuRj8cLj78B1XaxB4YaBpUAAAAASUVORK5CYII=") center / contain no-repeat;
+  display: block; width: 1.85rem; height: 1.85rem; background-color: currentColor; -webkit-mask: var(--inat); mask: var(--inat);
+}
+
+/* ---------- Homepage intro (disabled by the reduced-motion block) ----------
+   Portrait, menu and icons fade in; a line grows down from the portrait and
+   up from the menu until they meet in the middle; a single horizontal line
+   spreads out there, then splits into the two rules, revealing the name. */
+.intro .mark, .intro nav, .foot { animation: fade .6s ease backwards; }
+.intro-text { animation: rules 1.7s ease-in-out backwards; }
+.intro-text::before, .intro-text::after { animation: stem 1.7s ease-in-out backwards; }
+.intro-name { animation: reveal 1.7s ease-in-out backwards; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes reveal {
+  0%, 62% { clip-path: inset(50% 0 50% 0); opacity: .4; }
+  92%, 100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes stem {
+  0%, 8% { height: 0; }
+  40%, 62% { height: calc(var(--stem) + 50%); }
+  92%, 100% { height: var(--stem); }
+}
+@keyframes rules {
+  0%, 40% { background-size: 0 1px, 0 1px; background-position: center 50%, center 50%; }
+  62% { background-size: 100% 1px, 100% 1px; background-position: center 50%, center 50%; }
+  92%, 100% { background-size: 100% 1px, 100% 1px; background-position: center 0%, center 100%; }
+}
+/* Hold the animation until the font and images are ready (see main.js) */
+.loading .intro .mark, .loading .intro-text, .loading .intro-text::before, .loading .intro-text::after,
+.loading .intro-name, .loading .intro nav, .loading .foot { animation-play-state: paused; }
+/* Portrait pulse while the gallery gets ready to open (see main.js) */
+.mark-link.opening .mark { animation: pulse .7s ease-in-out infinite; border-color: var(--accent); }
+@keyframes pulse { 50% { transform: scale(.94); } }
+
+/* ---------- Panels ---------- */
+main { width: 100%; display: flex; justify-content: center; }
+.panel {
+  width: 100%; max-width: 42rem;
+  background: var(--panel);
+  border-radius: 4px;
+  padding: 3rem 2.5rem 2.5rem;
+  position: relative;
+  font-weight: 350;   /* a touch sturdier than the homepage's 300 on the dark panel */
+  animation: rise .3s ease both;
+}
+.panel.wide { max-width: 60rem; }
+.panel[hidden] { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }
+
+.panel h2 {
+  margin: 0 0 1.75rem; display: inline-block;
+  font-weight: 600; text-transform: uppercase; letter-spacing: .3em; font-size: 1.1rem;
+  padding-bottom: .5rem; border-bottom: 1px solid var(--text);
+}
+.panel h2:focus { outline: none; }
+.panel p { margin: 0 0 1.1rem; }
+.panel strong { font-weight: 600; }
+
+.items { list-style: none; padding: 0; margin: 0 0 1rem; }
+.items li { padding: .55rem 0; border-bottom: 1px solid rgba(232,230,225,.08); }
+.small { font-size: .85rem; color: var(--muted); }
+.items li p.small { margin: .2rem 0 0; }
+
+/* × close button; turns a quarter-turn on hover */
+.close {
+  position: absolute; top: .75rem; right: .75rem;
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: none; border: 0; color: var(--text); cursor: pointer;
+  font: 300 1.6rem/1 var(--font);
+  transition: background .2s, color .2s, transform .25s ease;
+}
+.close:hover { background: rgba(232,230,225,.08); }
+.close:hover, .close:focus-visible { transform: rotate(90deg); }
+
+/* Previous / next section links at the bottom of each panel */
+.pager { display: flex; gap: 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(232,230,225,.12); }
+.pager a { border: 0; padding: .4rem 0; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); transition: color .2s; }
+.pager a:hover, .pager a:focus-visible { color: var(--accent); }
+.pager .next { margin-left: auto; }
+/* When a section ends with a fold-out or a list, its line is enough: no second line above the pager */
+.panel > details:last-of-type + .pager, .panel > .items + .pager { border-top: 0; margin-top: .5rem; }
+
+/* Fold-out sections */
+details { border-bottom: 1px solid rgba(232,230,225,.12); }
+summary {
+  cursor: pointer; list-style: none;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .85rem 0;
+  text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; font-weight: 400;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--muted); font-size: 1rem; transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+
+/* Photo floated beside the About text */
+.about-photo { float: right; width: 14rem; margin: .3rem 0 1rem 1.75rem; }
+.about-photo a { display: block; border: 0; border-radius: 4px; overflow: hidden; }
+.about-photo img { display: block; width: 100%; height: auto; }
+.about-photo figcaption { margin-top: .4rem; font-size: .7rem; letter-spacing: .08em; color: var(--muted); }
+#about::after { content: ""; display: block; clear: both; }
+
+/* ---------- Research: publications, then authors, then venue ---------- */
+.pub-group { border-bottom: 1px solid rgba(201,183,143,.35); }
+.pub-group:first-of-type { border-top: 1px solid rgba(201,183,143,.35); }
+.pub-group > summary {
+  padding: 1.1rem .25rem; font-size: .85rem; font-weight: 600; letter-spacing: .2em; color: var(--accent);
+}
+.pub-group > summary:hover { background: rgba(201,183,143,.05); }
+.pub-group > summary::after { color: var(--accent); font-size: 1.3rem; font-weight: 300; }
+.pub-group[open] > summary { border-bottom: 1px solid rgba(232,230,225,.08); }
+
+.cites { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.pub-group .cites { margin: .25rem 0 1rem; }
+.cite { padding: 1.1rem 0; border-bottom: 1px solid rgba(232,230,225,.08); }
+.cite:first-child { padding-top: .25rem; }
+.cite p { margin: 0; }
+.cite-title { font-weight: 400; font-size: 1rem; line-height: 1.45; color: var(--text); }
+.cite-authors { margin-top: .4rem !important; font-size: .85rem; color: var(--muted); }
+.cite-authors strong { color: var(--text); font-weight: 600; }
+.cite-venue { margin-top: .25rem !important; font-size: .85rem; color: var(--muted); }
+.cite-venue em { color: var(--text); }
+.cite-note { margin-top: .5rem !important; font-size: .85rem; color: var(--muted); }
+.tag {
+  display: inline-block; margin-bottom: .4rem;
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent);
+}
+.status { display: inline-block; padding: 0 .5rem; border: 1px dashed var(--muted); border-radius: 3px; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; line-height: 1.6; }
+.doi {
+  display: inline-block; margin-left: .6rem; padding: .1rem .6rem;
+  border: 1px solid var(--accent); border-radius: 3px;
+  color: var(--accent); background: rgba(201,183,143,.08);
+  font-size: .68rem; font-weight: 600; letter-spacing: .12em; line-height: 1.6;
+  white-space: nowrap; vertical-align: .05em;
+}
+.doi:hover, .doi:focus-visible { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.doi + .doi { margin-left: .4rem; }
+
+/* Small clickable picture under an entry */
+.cite-thumb { display: inline-block; vertical-align: top; margin: .75rem .5rem 0 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.cite-thumb img { display: block; width: auto; height: 8.5rem; max-width: 100%; object-fit: cover; transition: filter .3s; filter: grayscale(.25); }
+.cite-thumb:hover img, .cite-thumb:focus-visible img { filter: none; }
+.cite-thumb.toa img { filter: none; background: #fff; }
+.cite-thumb.big img { height: 13rem; }
+
+/* ---------- Dated entries (Policy, Experience, Education) ---------- */
+.roles li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: .9rem 0; }
+.roles .when { font-size: .72rem; letter-spacing: .12em; color: var(--accent); padding-top: .2rem; font-variant-numeric: tabular-nums; }
+.roles .when .nw { white-space: nowrap; }
+.roles p { margin: .35rem 0 0; font-size: .9rem; color: var(--muted); }
+.roles .deg, .roles .inst { display: block; }
+.roles .inst { color: var(--muted); font-size: .9rem; }
+.roles .minor { font-weight: 400; }
+/* Wider date column; ranges wrap after the dash */
+@media (min-width: 481px) { #experience .roles li, #policy .roles li { grid-template-columns: 6.75rem 1fr; } }
+
+/* Education: school logos in a third column, aligned to the top of each row.
+   The Ph.D. and M.S. at UCI share one row group and one logo. */
+#education .roles li { grid-template-columns: 4.5rem 1fr 5.5rem; align-items: start; }
+.school-logo { justify-self: center; align-self: start; height: 3.5rem; width: auto; opacity: .9; }
+@media (min-width: 481px) {
+  #education .roles li.pair { row-gap: .75rem; }
+  #education .roles li.pair .school-logo { grid-column: 3; grid-row: 1; }
+}
+/* A little more room below the dividing line before the SMU row */
+#education .roles li.pair + li { padding-top: 1.4rem; }
+
+/* ---------- Gallery and photo viewer ---------- */
+.gallery {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .75rem;
+}
+.gallery a { display: block; border: 0; overflow: hidden; border-radius: 4px; aspect-ratio: 1; background: var(--bg-2); }
+.gallery img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease, filter .3s ease; filter: grayscale(.25); }
+.gallery a:focus-visible img { transform: scale(1.04); filter: none; }
+@media (hover: hover) { .gallery a:hover img { transform: scale(1.04); filter: none; } }
+.gallery span { display: block; margin-top: .4rem; font-size: .7rem; letter-spacing: .08em; color: var(--muted); }
+
+/* The viewer fills the screen, so the ×, ‹ and › sit at fixed spots near the
+   screen edges and never move when the photo changes size. */
+dialog { border: 0; padding: 0; background: transparent; color: var(--text); }
+dialog::backdrop { background: rgba(8, 9, 11, .9); }
+dialog[open] {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+dialog img { display: block; max-width: min(92vw, 1100px); max-height: 82dvh; margin: 0; border-radius: 4px; }
+dialog.stepping img { max-width: min(calc(100vw - 10rem), 1100px); }
+dialog p { text-align: center; font-size: .8rem; letter-spacing: .1em; color: var(--muted); margin: .75rem 0 0; }
+dialog .close, dialog .step {
+  position: absolute; width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; color: var(--text);
+  background: rgba(15,17,20,.7);
+}
+dialog .close { top: 1rem; right: 1rem; font: 300 2.1rem/1 var(--font); }
+dialog .step { display: none; top: 50%; transform: translateY(-50%); font: 300 2.6rem/1 var(--font); padding-bottom: .25rem; transition: background .2s, color .2s; }
+dialog.stepping .step { display: grid; }
+dialog .prev { left: 1rem; }
+dialog .next { right: 1rem; }
+dialog .close:hover, dialog .step:hover, dialog .close:focus-visible, dialog .step:focus-visible { background: rgba(40,43,48,.9); color: var(--accent); }
+dialog .step:focus-visible, dialog .close:focus-visible, dialog:focus { outline: none; }
+
+/* Touch screens can't hover, so show photos in full colour there */
+@media (hover: none) { .gallery img, .cite-thumb img { filter: none; } }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  /* Tighter homepage so the footer icons fit on the first screen */
+  body:not(.is-open) { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .mark { width: 6.5rem; height: 6.5rem; }
+  .intro-text { --stem: 2rem; margin-top: 2rem; }
+  .intro-name { padding: 1.5rem 1rem; }
+  nav ul { margin-top: 2rem; }
+  nav a { padding: .7rem 1.25rem; }
+  .foot { margin-top: 1.5rem; }
+  /* Footer icons in rows of 4 and 3 */
+  .contact { max-width: 16rem; margin: 0 auto; gap: .5rem 1.25rem; }
+  .contact a { width: 3rem; height: 3rem; }
+  .contact svg { width: 1.45rem; height: 1.45rem; }
+  .contact svg.line, .contact .icon-mask { width: 1.6rem; height: 1.6rem; }
+
+  .panel { padding: 2.75rem 1.25rem 1.75rem; }
+  /* × stays pinned near the top while scrolling a long section */
+  .panel > .close {
+    position: sticky; top: .5rem; float: right; margin: -2.25rem -.5rem 0 0; z-index: 2;
+    background: rgba(23,26,31,.85);
+  }
+  /* Denser photo grid */
+  .gallery { grid-template-columns: repeat(3, 1fr); gap: .9rem .45rem; }
+  .gallery span { font-size: .66rem; letter-spacing: .04em; line-height: 1.35; margin-top: .3rem; }
+  /* Photo viewer: smaller buttons closer to the edges */
+  dialog.stepping img { max-width: calc(100vw - 7rem); }
+  dialog .close, dialog .step { width: 3rem; height: 3rem; }
+  dialog .prev { left: .4rem; }
+  dialog .next { right: .4rem; }
+  dialog .close { top: .6rem; right: .6rem; }
+}
+/* Small phones: tighter name so EICHELBERGER fits the screen */
+/* Short phones (e.g. iPhone SE): compact homepage so the icons fit the first screen */
+@media (max-width: 640px) and (max-height: 700px) {
+  body:not(.is-open) { padding-top: 1rem; padding-bottom: 1rem; }
+  .mark { width: 5.5rem; height: 5.5rem; }
+  .intro-text { --stem: 1.25rem; margin-top: 1.25rem; }
+  .intro-name { padding: 1.1rem 1rem; }
+  nav ul { margin-top: 1.25rem; }
+  nav a { padding: .5rem 1.25rem; }
+  .foot { margin-top: 1rem; }
+}
+@media (max-width: 400px) {
+  h1 { font-size: clamp(1.25rem, 6.6vw, 1.5rem); letter-spacing: .3em; padding-left: .3em; }
+}
+@media (max-width: 480px) {
+  .roles li { grid-template-columns: 1fr; gap: .2rem; }
+  .about-photo { float: none; width: 75%; margin: 0 auto 1.25rem; text-align: center; }
+  /* No school logos on phones */
+  #education .roles li { grid-template-columns: 1fr; }
+  #education .roles .when { grid-column: 1 / -1; }
+  #education .roles li.pair > .when:nth-of-type(2) { margin-top: .9rem; }
+  #education .school-logo { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Print / save as PDF: name, then every section on white ---------- */
+@media print {
+  :root { --text: #111; --muted: #444; --accent: #6b5a2e; --line: #999; }
+  html, body { background: #fff !important; color: #111; }
+  body { display: block; padding: 0; min-height: 0; font-size: 10.5pt; }
+  .bg, .intro .mark-link, .intro nav, .foot, .close, .pager, dialog, #gallery { display: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .intro { opacity: 1 !important; visibility: visible !important; position: static !important; transform: none !important; }
+  .intro-text { margin: 0 0 1rem; max-width: none; background: none; border-bottom: 1px solid #111; }
+  .intro-text::before, .intro-text::after { display: none; }
+  .intro-name { padding: 0 0 .75rem; }
+  /* Sections in menu order */
+  main { display: flex; flex-direction: column; }
+  #about { order: 1; } #research { order: 2; } #policy { order: 3; } #experience { order: 4; } #education { order: 5; }
+  .panel, .panel[hidden] { display: block !important; max-width: none; background: none; padding: 0; margin: 0 0 1.5rem; border-radius: 0; }
+  .panel h2 { margin-bottom: 1rem; }
+  .panel h2, summary, .cite, .roles li { break-after: avoid; break-inside: avoid; }
+  summary::after { display: none; }
+  details, .items li, .cite, .pub-group, .pub-group[open] > summary { border-color: #ccc !important; }
+  a { color: inherit; border-bottom: 0; }
+  .doi, .status { background: none; color: #111; border-color: #888; }
+  .gallery img, .cite-thumb img { filter: none; }
+  .cite-thumb img { height: 6rem; }
+  .cite-thumb.big img { height: 9rem; }
+}
